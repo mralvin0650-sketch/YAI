@@ -1,0 +1,13 @@
+.env
+.env.local
+node_modules/
+*.log
+.DS_Store
+*.zip
+.share-staging/
+.vercel/
+vercel-hostname-shim.cjs
+
+.vercel
+.env*
+!.env.example

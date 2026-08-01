@@ -1,0 +1,11 @@
+services:
+  referee-0:
+    build: .
+    env_file:
+      - .env
+    environment:
+      HOST: 0.0.0.0
+      PORT: 4173
+    ports:
+      - "4173:4173"
+    restart: unless-stopped

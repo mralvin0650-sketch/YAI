@@ -1,0 +1,10 @@
+.env
+.env.local
+.git
+.vercel
+vercel-hostname-shim.cjs
+.share-staging
+node_modules
+test
+*.zip
+*.log

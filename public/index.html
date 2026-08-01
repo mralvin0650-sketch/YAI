@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="description" content="논문을 쓰기 전에 연구 아이디어를 기각해보는 근거 중심 사전심사 에이전트" />
+    <meta name="theme-color" content="#211207" />
+    <title>REFEREE-0 — Professor's research review</title>
+    <link rel="stylesheet" href="/ui.css?v=2" />
+  </head>
+  <body>
+    <div class="ambient-grain" aria-hidden="true"></div>
+
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" id="brandHome" aria-label="REFEREE-0 입력 화면으로 이동">
+          <span class="crest" aria-hidden="true">R<span>0</span></span>
+          <span class="brand-copy"><strong>REFEREE—0</strong><small>AI RESEARCH PRE-REFEREE</small></span>
+        </a>
+
+        <div class="chapter-status" aria-live="polite">
+          <span id="chapterNumber">CHAPTER I</span>
+          <b id="chapterTitle">연구 아이디어 접수</b>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="text-button" id="newReviewButton" type="button" hidden>새 심사</button>
+          <div class="api-state" id="apiState"><span class="status-dot"></span><span>상태 확인 중</span></div>
+        </div>
+      </header>
+
+      <main class="stage-deck" id="top">
+        <section class="screen input-screen is-active" id="inputScreen" data-screen="input" aria-labelledby="inputTitle">
+          <div class="library-scene" aria-hidden="true">
+            <div class="shelf shelf-a"></div>
+            <div class="shelf shelf-b"></div>
+            <div class="lamp-glow"></div>
+            <div class="character-halo"></div>
+            <img class="professor professor-input" src="/assets/professor-intake-review.png" alt="연구 자료를 읽으며 심사를 준비하는 교수 캐릭터" />
+            <div class="desk-edge"></div>
+            <p class="scene-caption"><span>THE SENIOR REFEREE</span> “좋은 연구는 좋은 질문에서 시작하지. 나쁜 연구는 여기서 끝내고.”</p>
+          </div>
+
+          <div class="intake-panel">
+            <p class="kicker"><span>01</span> RESEARCH INTAKE</p>
+            <h1 id="inputTitle">연구 아이디어를<br /><em>내 책상 위에 올려두게.</em></h1>
+            <p class="lead">가장 가까운 선행연구와 치명적 설계 결함, 자료의 실현 가능성을 검토해 냉정한 판정을 내립니다.</p>
+
+            <form class="idea-form" id="ideaForm">
+              <label for="ideaInput">심사할 연구 질문 또는 간략 제안서</label>
+              <div class="input-frame">
+                <textarea id="ideaInput" maxlength="2000" rows="5" spellcheck="false">도시의 야간 조명 노출이 청소년의 수면의 질에 어떤 영향을 미치는가?</textarea>
+                <span class="char-count"><b id="charCount">30</b> / 2,000</span>
+              </div>
+
+              <div class="example-row" aria-label="예시 연구 아이디어">
+                <span>예시 질문</span>
+                <button type="button" data-example="AI 도입이 한국 지역 간 임금격차를 확대하는가?">사회과학</button>
+                <button type="button" data-example="조선 후기 여성 한글 편지에서 감정 표현은 사회적 관계에 따라 어떻게 달라지는가?">인문학</button>
+                <button type="button" data-example="그래프 신경망의 불확실성 보정이 분자 특성 예측의 분포 외 일반화를 개선하는가?">공학</button>
+              </div>
+
+              <div class="intake-options">
+                <div class="mode-block">
+                  <span>심사 방식</span>
+                  <div class="mode-switch" role="radiogroup" aria-label="검색 모드">
+                    <button type="button" class="mode active" data-mode="demo" aria-pressed="true">DEMO</button>
+                    <button type="button" class="mode" data-mode="live" aria-pressed="false">LIVE</button>
+                  </div>
+                </div>
+
+                <div class="file-row">
+                  <input id="proposalFile" type="file" accept="application/pdf,.pdf" hidden />
+                  <label class="file-upload" for="proposalFile"><span>PDF</span><b>연구제안서 첨부</b><small>LIVE · 최대 10MB</small></label>
+                  <div class="file-state" id="fileState" hidden><div><b id="fileName"></b><small id="fileMeta"></small></div><button type="button" id="removeFile" aria-label="첨부 PDF 제거">×</button></div>
+                </div>
+              </div>
+
+              <button class="run-button" id="runButton" type="submit"><span>교수님께 심사 맡기기</span><b aria-hidden="true">→</b></button>
+              <p class="mode-note" id="modeNote">검증된 데모 근거로 전체 에이전트 흐름을 재현합니다.</p>
+            </form>
+
+            <div class="intake-footnotes">
+              <p><b>4</b><span>범용 평가축</span></p>
+              <p><b>5+</b><span>근거 검색 레인</span></p>
+              <p><b>≤120s</b><span>응답 상한</span></p>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen loading-screen" id="workspace" data-screen="loading" hidden aria-labelledby="loadingTitle">
+          <div class="loading-portrait" aria-hidden="true">
+            <div class="loading-aura"></div>
+            <img class="professor professor-loading" src="/assets/professor-smoking-loop.png" alt="" />
+            <div class="smoke-quote">흠… 이 가정부터<br />다시 보도록 하지.</div>
+          </div>
+
+          <div class="loading-dossier">
+            <p class="kicker"><span>02</span> DELIBERATION IN PROGRESS</p>
+            <div class="loading-heading">
+              <div>
+                <h2 id="loadingTitle">교수님이 연구를 검토하고 있습니다</h2>
+                <p>질문을 정형화하고, 선행연구와 반대 근거를 찾은 뒤 설계의 생존 가능성을 따집니다.</p>
+              </div>
+              <div class="run-meta"><span id="runModeBadge">DEMO EVIDENCE</span><time id="elapsed">00:00</time></div>
+            </div>
+
+            <div class="progress-wrap">
+              <div class="progress-copy"><b id="phaseSummary">심사 시작</b><span id="progressPercent">2%</span></div>
+              <div class="progress-track" aria-label="전체 진행률"><i id="progressBar"></i></div>
+            </div>
+
+            <div class="loading-grid">
+              <ol class="timeline" id="timeline">
+                <li data-phase="formalize"><i>01</i><div><strong>연구질문 구조화</strong><small>분야와 주장 수준 분류</small></div><span></span></li>
+                <li data-phase="search"><i>02</i><div><strong>FINER 근거 검색</strong><small>6개 전용 레인 탐색</small></div><span></span></li>
+                <li data-phase="audit"><i>03</i><div><strong>반대 근거와 방법론 심사</strong><small>독창성 · 타당성 · 실행성</small></div><span></span></li>
+                <li data-phase="decision"><i>04</i><div><strong>최종 심사와 판정</strong><small>Research Design Contract</small></div><span></span></li>
+              </ol>
+
+              <section class="evidence-console">
+                <header>
+                  <div><span class="pulse"></span><b id="streamLabel">에이전트 준비 중</b></div>
+                  <small id="sourceCount">0 sources</small>
+                </header>
+                <div class="view-tabs"><button class="active" data-view="evidence">검토 기록</button><button data-view="raw">RAW API</button><button id="rawWindowButton" type="button">별도 창 ↗</button></div>
+                <div class="stream-view" id="evidenceFeed"></div>
+                <pre class="stream-view raw-feed" id="rawFeed" hidden></pre>
+              </section>
+
+              <aside class="judgment-notes">
+                <span>PROFESSOR'S NOTES</span>
+                <div class="agent-decisions" id="agentDecisions"><p>새 근거가 판단을 바꾸는 순간을 기록합니다.</p></div>
+                <div class="auditor-mini" id="auditorMini"><p>FINER 판정이 여기에 표시됩니다.</p></div>
+              </aside>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen verdict-scene" id="verdictScene" data-screen="verdict" hidden aria-labelledby="verdictSceneTitle">
+          <div class="verdict-stage">
+            <p class="kicker"><span>03</span> THE PROFESSOR HAS DECIDED</p>
+            <img id="verdictAnimation" src="/assets/professor-ashtray-sequence.png" alt="판정을 내리는 교수 캐릭터" />
+            <div class="verdict-stage-copy">
+              <p>PROFESSOR'S VERDICT</p>
+              <h2 id="verdictSceneTitle">판정이 도착했습니다.</h2>
+              <span id="verdictSceneLine">교수님의 최종 의견을 정리하는 중입니다.</span>
+              <button id="revealReportButton" type="button">결과 보고서 펼치기 <b>→</b></button>
+              <small>잠시 후 자동으로 보고서가 열립니다</small>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen report-screen" id="report" data-screen="report" hidden aria-label="심사 결과 보고서">
+          <div class="report-chrome">
+            <div class="report-heading">
+              <div>
+                <p class="kicker"><span>04</span> RESEARCH DESIGN CONTRACT</p>
+                <h2>Professor's Review Dossier</h2>
+              </div>
+              <nav class="page-dots" id="pageDots" aria-label="결과 페이지">
+                <button type="button" data-page="0" class="active"><span>1</span>판정</button>
+                <button type="button" data-page="1"><span>2</span>FINER</button>
+                <button type="button" data-page="2"><span>3</span>질문</button>
+                <button type="button" data-page="3"><span>4</span>문헌</button>
+                <button type="button" data-page="4"><span>5</span>차별</button>
+                <button type="button" data-page="5"><span>6</span>자료</button>
+                <button type="button" data-page="6"><span>7</span>설계</button>
+                <button type="button" data-page="7"><span>8</span>제안</button>
+              </nav>
+            </div>
+
+            <div class="folio-stack" id="folioStack">
+              <article class="report-page is-current" data-report-page="0" aria-labelledby="pageOneTitle">
+                <div class="folio-scroll verdict-folio">
+                  <header class="folio-title"><span>PAGE 1 / FINAL DECISION</span><h3 id="pageOneTitle">최종 판정</h3><small>Professor's verdict</small></header>
+                  <div class="verdict-layout">
+                    <section class="verdict-paper">
+                      <div class="verdict-empty" id="verdictEmpty"><p>판정 대기</p></div>
+                      <div class="verdict-content" id="verdictContent" hidden>
+                        <p class="verdict-kicker">PROFESSOR'S VERDICT</p>
+                        <div class="verdict-word" id="verdictWord">—</div>
+                        <div class="overall"><span>25개 하위판정 충족률</span><b id="finerPercent">0</b><small>%</small></div>
+                        <div class="overall-detail"><strong id="finerPassed">0</strong><span>/ 25개 충족</span></div>
+                        <div class="overall-bar"><i id="finerBar"></i></div>
+                        <p class="verdict-reason" id="verdictReason"></p>
+                        <p class="decision-rule" id="decisionRule"></p>
+                      </div>
+                    </section>
+
+                    <dl class="verdict-snapshot" id="verdictSnapshot">
+                      <div><dt>가장 큰 위험</dt><dd id="biggestRisk">—</dd></div>
+                      <div><dt>살아남는 기여</dt><dd id="survivingContribution">—</dd></div>
+                      <div><dt>다음 행동</dt><dd id="snapshotNextAction">—</dd></div>
+                      <div><dt>중단 조건</dt><dd id="snapshotStopCondition">—</dd></div>
+                    </dl>
+
+                  </div>
+                </div>
+              </article>
+
+              <article class="report-page" data-report-page="1" hidden aria-labelledby="pageTwoTitle">
+                <div class="folio-scroll">
+                  <header class="folio-title"><span>PAGE 2 / FINER</span><h3 id="pageTwoTitle">FINER 심사표</h3><small>Yes / No with reason tags</small></header>
+                  <p class="score-disclaimer"><b>판정 규칙</b> 5개 모두 예는 GO, fatal인 아니오가 하나라도 있으면 NO-GO, 나머지 아니오는 CONDITIONAL GO입니다.</p>
+                  <div class="score-grid finer-grid" id="finerGrid"></div>
+                  <article class="evaluation-basis-card" id="evaluationBasisCard" hidden>
+                    <header><div><span id="briefModeBadge">EVALUATION BASIS</span><h3>평가용 연구 브리프</h3></div><b>0 EXTRA API CALLS</b></header>
+                    <p id="evaluationBasisText"></p>
+                    <footer><span id="inputAdequacyBadge">INPUT</span><p id="evaluationBasisCaveat"></p></footer>
+                  </article>
+                </div>
+              </article>
+
+              <article class="report-page" data-report-page="2" hidden aria-labelledby="pageThreeTitle">
+                <div class="folio-scroll">
+                  <header class="folio-title"><span>PAGE 3 / RESEARCH FRAME</span><h3 id="pageThreeTitle">연구질문 구조</h3><small>Formalized question & assumptions</small></header>
+                  <article class="question-card">
+                    <div class="claim-meta"><span id="claimType">CLAIM</span><b id="evidenceConfidence">EVIDENCE</b></div>
+                    <dl id="questionContract"></dl>
+                  </article>
+                  <div class="question-bottom-grid">
+                    <section class="assumptions"><h4>교수가 추가한 가정</h4><ul id="assumptionsList"></ul></section>
+                    <section class="claim-audit"><h4>핵심 주장별 평가</h4><div id="claimAssessments"></div></section>
+                  </div>
+                </div>
+              </article>
+
+              <article class="report-page" data-report-page="3" hidden aria-labelledby="pageFourTitle">
+                <div class="folio-scroll">
+                  <header class="folio-title"><span>PAGE 4 / EVIDENCE MAP</span><h3 id="pageFourTitle">문헌 지도</h3><small>Relevant · Novel · Feasible · Ethical</small></header>
+                  <section class="literature-map literature-map-full"><h4>근거가 놓이는 위치</h4><div id="literatureMap"></div></section>
+                </div>
+              </article>
+
+              <article class="report-page" data-report-page="4" hidden aria-labelledby="pageFiveTitle">
+                <div class="folio-scroll">
+                  <header class="folio-title"><span>PAGE 5 / CONTRIBUTION COLLISION</span><h3 id="pageFiveTitle">가장 가까운 연구와 차별성</h3><small>Difference must be substantive</small></header>
+                  <section class="nearest-competitor nearest-competitor-full"><h4>단일 최근접 경쟁 연구</h4><div id="nearestCompetitor"></div></section>
+                  <section class="matrix-section contribution-section">
+                    <h4>기여 충돌표</h4>
+                    <div class="table-wrap"><table><thead><tr><th>기존 연구</th><th>맥락</th><th>방법 / 질문</th><th>살아남을 차이</th><th>근거</th></tr></thead><tbody id="contributionBody"></tbody></table></div>
+                  </section>
+                </div>
+              </article>
+
+              <article class="report-page" data-report-page="5" hidden aria-labelledby="pageSixTitle">
+                <div class="folio-scroll data-folio">
+                  <header class="folio-title"><span>PAGE 6 / FEASIBILITY</span><h3 id="pageSixTitle">자료 가용성과 확실성</h3><small>Confirmed is not assumed</small></header>
+                  <div class="data-callout"><span>DR. R'S RULE</span><h4>확인되지 않은 데이터는 설계가 아니다.</h4><p>접근 경로, 실제 존재 여부, 변수의 관측 가능성을 각각 구분해 판정했습니다.</p></div>
+                  <section class="matrix-section data-status-section">
+                    <div class="table-wrap"><table><thead><tr><th>자료·도구</th><th>상태</th><th>근거</th><th>위험</th></tr></thead><tbody id="dataStatusBody"></tbody></table></div>
+                  </section>
+                </div>
+              </article>
+
+              <article class="report-page" data-report-page="6" hidden aria-labelledby="pageSevenTitle">
+                <div class="folio-scroll design-folio">
+                  <header class="folio-title"><span>PAGE 7 / ACTION PLAN</span><h3 id="pageSevenTitle">최소 실행 설계</h3><small>Minimum viable design</small></header>
+                  <div class="design-grid">
+                    <article class="design-card">
+                      <div class="formula"><small id="designLabelA">PRIMARY CLAIM</small><code id="treatmentFormula"></code></div>
+                      <div class="formula"><small id="designLabelB">VALIDATION STRUCTURE</small><code id="outcomeFormula"></code></div>
+                      <div class="design-levels" id="designLevels"></div>
+                      <div class="list-columns"><div><h4>설계 순서</h4><ol id="designSteps"></ol></div><div><h4>강건성 검증</h4><ul id="robustness"></ul></div></div>
+                    </article>
+                    <article class="kill-card"><span>STOP RULES</span><h4>Kill conditions</h4><p>하나라도 충족되면 제안서 작성을 멈추고 설계를 바꾸십시오.</p><ol id="killConditions"></ol></article>
+                  </div>
+                </div>
+              </article>
+
+              <article class="report-page" data-report-page="7" hidden aria-labelledby="pageEightTitle">
+                <div class="folio-scroll proposal-folio">
+                  <header class="folio-title"><span>PAGE 8 / PROPOSAL DRAFT</span><h3 id="pageEightTitle">제안서 초안과 다음 행동</h3><small>Conditional output</small></header>
+                  <article class="proposal-card">
+                    <header><div><span>CONDITIONAL OUTPUT</span><h4>2-page proposal 초안</h4></div><p id="synthesisBadge">RULE-BASED SYNTHESIS</p></header>
+                    <div class="proposal-grid" id="proposalGrid"></div>
+                    <div class="next-action"><span>NEXT 24 HOURS</span><p id="nextAction"></p></div>
+                  </article>
+                  <button class="export-button" id="exportButton" type="button">PDF 심사보고서 저장 <span>↓</span></button>
+                </div>
+              </article>
+            </div>
+
+            <footer class="page-navigation">
+              <button id="previousPage" type="button">← 이전</button>
+              <p><b id="reportPageLabel">1</b> / 8 <span id="reportPageTitle">최종 판정</span></p>
+              <button id="nextPage" type="button">다음 →</button>
+            </footer>
+          </div>
+        </section>
+      </main>
+
+      <footer class="bottombar">
+        <span>※ 모든 심사 결과는 참고용이며, 최종 연구 결정은 연구자의 판단에 따릅니다.</span>
+        <b>REFEREE—0</b>
+      </footer>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/app.js?v=8"></script>
+  </body>
+</html>
