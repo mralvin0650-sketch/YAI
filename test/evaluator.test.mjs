@@ -56,6 +56,27 @@ test('one fatal FINER no forces NO-GO', () => {
   assert.equal(decision.decisionMeta.fatalCount, 1);
 });
 
+test('Feasible with two or fewer satisfied subcriteria forces NO-GO', () => {
+  const twoOfFive = yesFiners();
+  Object.assign(twoOfFive[0], {
+    answer: 'no', reason: 'remediable',
+    subcriteria: Array.from({ length: 5 }, (_, index) => ({ met: index < 2 })),
+  });
+  const rejected = decisionFromFiners(twoOfFive);
+  assert.equal(rejected.verdict, 'NO-GO');
+  assert.equal(rejected.decisionMeta.feasibleSubcriteriaPassed, 2);
+  assert.equal(rejected.decisionMeta.feasibilityThresholdTriggered, true);
+
+  const threeOfFive = yesFiners();
+  Object.assign(threeOfFive[0], {
+    answer: 'no', reason: 'remediable',
+    subcriteria: Array.from({ length: 5 }, (_, index) => ({ met: index < 3 })),
+  });
+  const conditional = decisionFromFiners(threeOfFive);
+  assert.equal(conditional.verdict, 'CONDITIONAL GO');
+  assert.equal(conditional.decisionMeta.feasibilityThresholdTriggered, false);
+});
+
 test('search results are cleaned and deduplicated by DOI or normalized identity', () => {
   const results = deduplicateResults([
     { title: '<b>Same Paper</b>', url: 'https://doi.org/10.1000/example', description: '<em>Useful</em>' },

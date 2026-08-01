@@ -633,7 +633,7 @@ ${result.evaluationBasis?.text || result.proposalSummary || ''}
 
 ${stripMarkup(result.verdictReason)}
 
-> FINER 다섯 기준을 모두 충족하면 GO, fatal인 아니오가 있으면 NO-GO, 그 밖의 아니오는 CONDITIONAL GO입니다.
+> 실행가능성 하위항목이 2/5 이하이면 NO-GO입니다. 그 외에는 FINER 다섯 기준을 모두 충족하면 GO, fatal인 아니오가 있으면 NO-GO, 나머지는 CONDITIONAL GO입니다.
 
 ${finerLines}
 
