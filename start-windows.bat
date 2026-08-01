@@ -70,10 +70,10 @@ exit /b 1
 
 :port_ready
 set "PORT=%REFEREE_PORT%"
-set "REFEREE_URL=http://127.0.0.1:%REFEREE_PORT%/?pipeline=finer-percentage-v6"
+set "REFEREE_URL=http://127.0.0.1:%REFEREE_PORT%/?pipeline=finer-feasibility-threshold-v7"
 
 echo [STARTING] FINER x LINER evidence pipeline.
-echo [PIPELINE] finer-percentage-v6
+echo [PIPELINE] finer-feasibility-threshold-v7
 echo [ADDRESS] http://127.0.0.1:%REFEREE_PORT%
 if not "%REFEREE_PORT%"=="4173" echo [NOTICE] Port 4173 is already in use. Using port %REFEREE_PORT% to avoid opening an older server.
 echo.
@@ -81,7 +81,7 @@ echo Keep this window open while using REFEREE-0.
 echo Press Ctrl+C in this window to stop the server.
 echo.
 
-start "" powershell.exe -NoProfile -WindowStyle Hidden -Command "$status = 'http://127.0.0.1:%REFEREE_PORT%/api/version'; for ($i = 0; $i -lt 40; $i++) { try { $result = Invoke-RestMethod -Uri $status -TimeoutSec 1; if ($result.pipelineVersion -eq 'finer-percentage-v6') { Start-Process '%REFEREE_URL%'; exit 0 } } catch {}; Start-Sleep -Milliseconds 250 }; exit 1"
+start "" powershell.exe -NoProfile -WindowStyle Hidden -Command "$status = 'http://127.0.0.1:%REFEREE_PORT%/api/version'; for ($i = 0; $i -lt 40; $i++) { try { $result = Invoke-RestMethod -Uri $status -TimeoutSec 1; if ($result.pipelineVersion -eq 'finer-feasibility-threshold-v7') { Start-Process '%REFEREE_URL%'; exit 0 } } catch {}; Start-Sleep -Milliseconds 250 }; exit 1"
 node server.mjs
 
 set "REFEREE_EXIT_CODE=%errorlevel%"

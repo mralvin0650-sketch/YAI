@@ -9,7 +9,7 @@ import { runEvaluation } from './lib/evaluator.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(ROOT, 'public');
-const PIPELINE_VERSION = 'finer-percentage-v6';
+const PIPELINE_VERSION = 'finer-feasibility-threshold-v7';
 
 function loadLocalEnv() {
   for (const name of ['.env.local', '.env']) {
